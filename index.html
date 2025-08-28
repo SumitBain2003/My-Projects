@@ -1,76 +1,420 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FamPay - Smart Payment App</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SwiftPay — The Fastest Way to Pay Online</title>
+  <meta name="description" content="Send & receive money in seconds. Secure, simple, and made for everyday life." />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0b1020;
+      --card: rgba(255,255,255,0.08);
+      --card-border: rgba(255,255,255,0.15);
+      --text: #e9ecf2;
+      --muted: #c6cbe0;
+      --brand: #6df0ff;
+      --brand-2: #8a7bff;
+      --accent: #00e0a4;
+      --danger: #ff6b6b;
+      --shadow: 0 20px 50px rgba(0,0,0,0.35);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --maxw: 1120px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", sans-serif;
+      color:var(--text);
+      background: radial-gradient(1200px 800px at 20% -10%, #1b2252 0%, transparent 60%) no-repeat,
+                  radial-gradient(1000px 600px at 110% 10%, #1a3349 0%, transparent 60%) no-repeat,
+                  var(--bg);
+      line-height:1.5;
+      overflow-x:hidden;
+    }
+    a{color:inherit}
+    .container{width:min(100%, calc(var(--maxw) + 48px)); margin-inline:auto; padding:24px}
+    header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter:saturate(140%) blur(10px);
+      background:linear-gradient(to bottom, rgba(11,16,32,0.85), rgba(11,16,32,0.35));
+      border-bottom:1px solid var(--card-border);
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px; text-decoration:none;
+    }
+    .logo{
+      width:38px; height:38px; border-radius:12px;
+      background: conic-gradient(from 180deg at 50% 50%, var(--brand), var(--brand-2), var(--accent), var(--brand));
+      box-shadow:0 8px 24px rgba(109,240,255,0.35), inset 0 0 20px rgba(255,255,255,0.15);
+      display:grid; place-items:center;
+    }
+    .logo svg{width:22px; height:22px; fill:#051016; opacity:.95}
+    .brand b{font-weight:800; letter-spacing:.3px}
+    .nav-cta{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+    .btn{
+      --bgc: #121a3b;
+      --fg: var(--text);
+      display:inline-flex; align-items:center; justify-content:center;
+      gap:10px; padding:12px 18px; border-radius:999px;
+      border:1px solid var(--card-border);
+      background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.0)) , var(--bgc);
+      color:var(--fg); text-decoration:none; font-weight:600; letter-spacing:.2px;
+      box-shadow:0 6px 20px rgba(0,0,0,0.25);
+      transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .btn:hover{ transform:translateY(-1px); border-color:rgba(255,255,255,0.28); box-shadow:0 10px 28px rgba(0,0,0,0.35)}
+    .btn:focus-visible{ outline:3px solid #8cf4ff; outline-offset:2px }
+    .btn.primary{ --bgc: linear-gradient(90deg, var(--brand-2), var(--brand)); color:#06101a; border:0; }
+    .btn.secondary{ --bgc: rgba(255,255,255,0.06) }
+    .tag{
+      font-size:.78rem; padding:.3rem .6rem; border-radius:999px; border:1px solid var(--card-border);
+      background:rgba(255,255,255,0.05); color:var(--muted);
+    }
+
+    /* HERO */
+    .hero{
+      position:relative; isolation:isolate;
+      padding: clamp(48px, 8vw, 96px) 0;
+    }
+    .blob{
+      position:absolute; inset:auto -20vw -30vh auto; width:60vw; height:60vw; max-width:900px; filter:blur(60px);
+      background: radial-gradient(closest-side, rgba(141,124,255,0.4), transparent 70%),
+                  radial-gradient(closest-side, rgba(109,240,255,0.35), transparent 70%),
+                  radial-gradient(closest-side, rgba(0,224,164,0.30), transparent 70%);
+      border-radius:50%;
+      animation: float 12s ease-in-out infinite;
+      z-index:-1; opacity:.8;
+    }
+    @keyframes float{
+      0%,100%{ transform: translateY(0) translateX(0) scale(1)}
+      50%{ transform: translateY(-12px) translateX(-10px) scale(1.03)}
+    }
+    .hero-grid{
+      display:grid; align-items:center; gap:36px;
+      grid-template-columns: 1.1fr .9fr;
+    }
+    @media (max-width: 980px){
+      .hero-grid{ grid-template-columns: 1fr; }
+    }
+    .headline{
+      display:flex; flex-direction:column; gap:18px;
+    }
+    h1{
+      margin:0; font-size: clamp(2rem, 3.8vw + 1rem, 3.5rem); line-height:1.08;
+      letter-spacing:-.02em;
+    }
+    .sub{
+      color:var(--muted); font-size: clamp(1rem, 1.1vw + .8rem, 1.15rem);
+      max-width: 60ch;
+    }
+    .cta-row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+    .mini{ font-size:.85rem; color:var(--muted) }
+
+    /* Mock phone */
+    .phone{
+      width:min(100%, 360px); aspect-ratio: 9 / 19.5; margin-inline:auto;
+      border-radius: 28px;
+      padding:16px; background:linear-gradient(160deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
+      border:1px solid rgba(255,255,255,0.25);
+      box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,0.12);
+      position:relative; overflow:hidden;
+    }
+    .notch{
+      position:absolute; top:8px; left:50%; transform:translateX(-50%);
+      width:120px; height:22px; background:rgba(0,0,0,0.65); border-radius:12px;
+    }
+    .screen{
+      position:absolute; inset: 42px 12px 12px; border-radius: 22px;
+      background:linear-gradient(180deg, #0d132b, #080c1b);
+      border:1px solid rgba(255,255,255,0.08);
+      overflow:hidden;
+    }
+    .card{
+      position:absolute; left:16px; right:16px; top:20px;
+      height:180px; border-radius:18px;
+      background: linear-gradient(135deg, #1a2a6c 0%, #b21f1f 50%, #fdbb2d 100%);
+      display:flex; flex-direction:column; gap:10px; padding:18px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+      color:#fff;
+    }
+    .chip{ width:42px; height:30px; border-radius:8px; background:linear-gradient(45deg, #ffe28f, #c9a54d); }
+    .card .row{ display:flex; justify-content:space-between; align-items:center; gap:12px }
+    .card .brandmark{
+      display:flex; align-items:center; gap:8px; font-weight:700;
+      letter-spacing:.3px
+    }
+    .circles{ display:flex; align-items:center; gap:6px }
+    .circles span{ width:16px; height:16px; border-radius:50%}
+    .circles span:nth-child(1){ background:#ff4b4b }
+    .circles span:nth-child(2){ background:#ffd24b }
+    .num{ font: 600 1rem/1 Inter, system-ui; letter-spacing: .2em }
+    .name{ opacity:.85 }
+    .tx-list{
+      position:absolute; left:0; right:0; bottom:0; height:52%;
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.0));
+      border-top:1px solid rgba(255,255,255,0.06);
+      padding:16px; display:flex; flex-direction:column; gap:12px;
+    }
+    .tx{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08);
+      border-radius:14px; padding:10px 12px;
+    }
+    .tx b{ font-size:.95rem }
+    .tx span{ color:#aab2cf; font-size:.9rem }
+    .tx .in{ color: var(--accent); font-weight:700 }
+    .tx .out{ color: var(--danger); font-weight:700 }
+
+    /* Features */
+    .section{ padding: clamp(36px, 6vw, 72px) 0; }
+    .section h2{ margin:0 0 16px; font-size: clamp(1.4rem, 2.2vw + .8rem, 2.2rem) }
+    .muted{ color: var(--muted) }
+    .grid{
+      display:grid; gap:16px;
+      grid-template-columns: repeat(3, 1fr);
+    }
+    @media (max-width: 960px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+    .feature{
+      background: var(--card);
+      border:1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding:20px; display:flex; gap:14px; align-items:flex-start;
+      transition: transform .12s ease, background .2s ease, border-color .2s ease;
+    }
+    .feature:hover{
+      transform: translateY(-3px);
+      background: rgba(255,255,255,0.12);
+      border-color: rgba(255,255,255,0.28);
+    }
+    .icon{
+      width:42px; height:42px; border-radius:12px; flex:0 0 auto;
+      display:grid; place-items:center;
+      background:linear-gradient(135deg, rgba(109,240,255,0.25), rgba(138,123,255,0.25));
+      border:1px solid rgba(255,255,255,0.22);
+    }
+    .icon svg{ width:22px; height:22px; fill:#0b1020 }
+    .feature h3{ margin:0 0 6px; font-size:1.05rem }
+    .feature p{ margin:0; color:var(--muted) }
+
+    /* Trust / CTA Card */
+    .cta-card{
+      margin-top:22px; padding:22px; border-radius: var(--radius);
+      background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border:1px solid var(--card-border); display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+    }
+
+    /* Testimonials */
+    .testimonials{
+      display:grid; gap:16px; grid-template-columns: repeat(3, 1fr);
+    }
+    @media (max-width: 960px){ .testimonials{ grid-template-columns: 1fr } }
+    .quote{
+      background:var(--card); border:1px solid var(--card-border); border-radius: var(--radius-sm);
+      padding:18px; box-shadow:0 10px 24px rgba(0,0,0,0.2);
+    }
+    .quote p{ margin:0 0 10px; color:var(--muted) }
+    .who{ display:flex; align-items:center; gap:10px }
+    .avatar{
+      width:36px; height:36px; border-radius:50%;
+      background:linear-gradient(135deg, #8a7bff, #6df0ff);
+      display:grid; place-items:center; color:#07121a; font-weight:800
+    }
+
+    /* Footer */
+    footer{
+      border-top:1px solid var(--card-border);
+      background:rgba(255,255,255,0.02);
+    }
+    .foot{
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:22px 0;
+      color:var(--muted)
+    }
+    .links{ display:flex; gap:16px; flex-wrap:wrap }
+    .links a{ text-decoration:none; color:var(--muted) }
+    .links a:hover{ color:var(--text) }
+
+    /* Motion safety */
+    @media (prefers-reduced-motion: reduce){
+      *{ animation:none !important; transition:none !important }
+    }
+  </style>
 </head>
 <body>
   <!-- Header -->
-  <header class="header">
-    <div class="logo">FamPay</div>
-    <nav class="nav">
-      <a href="#features">Features</a>
-      <a href="#about">About</a>
-      <a href="https://play.google.com/store/apps/details?id=com.fampay.in&hl=en_IN&gl=US&pli=1" target="_main">Download</a>
-    </nav>
-    <a href="https://www.famapp.in/famx/" target="_main" class="btn">Get Started</a>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#" aria-label="SwiftPay home">
+        <span class="logo" aria-hidden="true">
+          <!-- Simple S mark -->
+          <svg viewBox="0 0 24 24" role="img" aria-hidden="true"><path d="M18.5 6.9c0 2.9-2.3 4.1-5.2 4.1-1.4 0-2.8.5-2.8 1.8 0 1 1 1.8 2.6 1.8 1.6 0 3.4-.6 4.8-1.6v3c-1.2.8-2.8 1.4-4.8 1.6v1.7h-2.4v-1.8c-3-.4-4.9-2.2-4.9-4.7 0-3.1 2.5-4.6 5.4-4.6 1.3 0 2.6-.5 2.6-1.7 0-.9-.8-1.7-2.3-1.7-1.7 0-3.7.6-5.2 1.7v-3c1.4-.9 3.1-1.4 5.2-1.7V1h2.4v1.8c3 .4 4.6 2.1 4.6 4.1Z"/></svg>
+        </span>
+        <b>SwiftPay</b>
+        <span class="tag" aria-label="App rating">4.9★ on TrustScore</span>
+      </a>
+      <nav class="nav-cta" aria-label="primary">
+        <a class="btn secondary" href="#features">Features</a>
+        <a class="btn secondary" href="#security">Security</a>
+        <a class="btn primary" href="#download">Get the App</a>
+      </nav>
+    </div>
   </header>
 
-  <!-- Hero Section -->
+  <!-- Hero -->
   <section class="hero">
-    <div class="hero-text">
-      <h1>Fast & Secure Payments</h1>
-      <p>FamPay makes money transfer simple, safe, and instant. The easiest way to pay anytime, anywhere.</p>
-      <div class="hero-buttons">
-        <a href="https://play.google.com/store/apps/details?id=com.fampay.in&hl=en_IN&gl=US&pli=1" target="_main" class="btn">Download App</a>
-        <a href="#about" class="btn ghost">About</a>
+    <div class="blob" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div class="headline">
+        <span class="tag">New • Instant global transfers</span>
+        <h1>Pay, split, and send money in seconds.</h1>
+        <p class="sub">SwiftPay makes online payments effortless—tap once to checkout anywhere, split bills with friends, and move money across borders with bank‑grade security.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="#download" aria-label="Download SwiftPay">⬇️ Get the App</a>
+          <a class="btn" style="--bgc:#101733" href="#" aria-label="Open SwiftPay on the web">⚡ Open Web App</a>
+          <span class="mini">No fees on your first ₹20,000 in transfers ✔️</span>
+        </div>
       </div>
-    </div>
-    <div class="hero-img">
-      <img src="https://viralindiandiary.com/wp-content/uploads/2021/06/FamPay-Logo.png" alt="Payment App">
+
+      <!-- Mock device preview -->
+      <div class="phone" role="img" aria-label="SwiftPay app preview">
+        <div class="notch" aria-hidden="true"></div>
+        <div class="screen">
+          <div class="card" aria-hidden="true">
+            <div class="row">
+              <div class="brandmark">SwiftPay</div>
+              <div class="circles"><span></span><span></span></div>
+            </div>
+            <div class="chip"></div>
+            <div class="num">5234 • • • • • • • • 9920</div>
+            <div class="row" style="margin-top:auto">
+              <div class="name">JAMIE RIVERA</div>
+              <div>VALID 12/28</div>
+            </div>
+          </div>
+          <div class="tx-list" aria-hidden="true">
+            <div class="tx"><b>Coffee Hub</b><span>Today • 11:24</span><div class="out">− ₹245</div></div>
+            <div class="tx"><b>Split • Dinner</b><span>Yesterday</span><div class="out">− ₹1,820</div></div>
+            <div class="tx"><b>From Priya</b><span>2 days ago</span><div class="in">+ ₹900</div></div>
+            <div class="tx"><b>Top‑up</b><span>2 days ago</span><div class="in">+ ₹5,000</div></div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- Features -->
-  <section id="features" class="features">
-    <h2>Why Choose FamPay?</h2>
-    <div class="cards">
-      <div class="card">
-        <h3>Instant Transfer</h3>
-        <p>Send money in seconds with zero delays.</p>
+  <section class="section" id="features" aria-labelledby="f-h">
+    <div class="container">
+      <h2 id="f-h">Everything you need to move money</h2>
+      <p class="muted" style="margin-bottom:18px">Fast checkout, smarter splits, and real‑time transfers—all wrapped in a beautiful, secure experience.</p>
+      <div class="grid">
+        <article class="feature">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v2H3V6Zm0 5h18v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-7Zm8 2v5h2v-5h-2Z"/></svg>
+          </div>
+          <div>
+            <h3>1‑Tap Checkout</h3>
+            <p>Skip forms at thousands of stores. Save your cards & UPI once, pay everywhere.</p>
+          </div>
+        </article>
+
+        <article class="feature">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M21 11H8.4l4.3-4.3L11 5 4 12l7 7 1.7-1.7L8.4 13H21z"/></svg>
+          </div>
+          <div>
+            <h3>Instant Transfers</h3>
+            <p>Send money that arrives in seconds—24/7. No hidden fees, ever.</p>
+          </div>
+        </article>
+
+        <article class="feature">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2Zm0 4.6L19.2 19H4.8L12 6.6ZM11 10v4h2v-4h-2Zm0 6v2h2v-2h-2Z"/></svg>
+          </div>
+          <div>
+            <h3>Bank‑grade Security</h3>
+            <p>Biometrics, device binding, and real‑time fraud protection keep your money safe.</p>
+          </div>
+        </article>
       </div>
-      <div class="card">
-        <h3>Safe & Secure</h3>
-        <p>Bank-level encryption protects your transactions.</p>
-      </div>
-      <div class="card">
-        <h3>Global Payments</h3>
-        <p>Pay and receive across borders effortlessly.</p>
+
+      <div class="cta-card" id="security">
+        <div>
+          <b>Protected by modern encryption & 3D Secure 2.0</b>
+          <div class="muted">We never store full card numbers. Enable Face/Touch ID for extra protection.</div>
+        </div>
+        <div class="cta-row">
+          <a class="btn" href="#download">See how we secure your data</a>
+          <a class="btn primary" href="#download">Create free account</a>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- About -->
-  <section id="about" class="about">
-    <h2>About FamPay</h2>
-    <p>FamPay, now rebranded as FamApp, is a mobile financial app in India for teenagers and their families, offering a prepaid card and digital wallet to enable payments, online shopping, and UPI transactions without needing a formal bank account. The app allows parents to send money to their children, set spending controls, and monitor activity, while its mission is to foster personal finance understanding and digital literacy among young users.</p>
-  </section>
-
-  <!-- Download -->
-  <section id="download" class="download">
-    <h2>Get the App Now</h2>
-    <p>Start sending and receiving money today.</p>
-    <div class="hero-buttons">
-      <a href="https://play.google.com/store/apps/details?id=com.fampay.in&hl=en_IN&gl=US&pli=1" target="_main" class="btn">For Android</a>
-      <a href="https://play.google.com/store/apps/details?id=com.fampay.in&hl=en_IN&gl=US&pli=1" target="_main" class="btn ghost">For iOS</a>
+  <!-- Social Proof -->
+  <section class="section" aria-labelledby="t-h">
+    <div class="container">
+      <h2 id="t-h">Loved by people & teams</h2>
+      <div class="testimonials">
+        <figure class="quote">
+          <p>“Lightning fast! I split rent with my roommates in under a minute.”</p>
+          <figcaption class="who"><span class="avatar">AK</span> <span>Akshay • Bengaluru</span></figcaption>
+        </figure>
+        <figure class="quote">
+          <p>“The cleanest checkout flow I’ve used. Apple Pay vibes on the web.”</p>
+          <figcaption class="who"><span class="avatar">SR</span> <span>Sara • Mumbai</span></figcaption>
+        </figure>
+        <figure class="quote">
+          <p>“Our store’s conversions jumped after adding SwiftPay buttons.”</p>
+          <figcaption class="who"><span class="avatar">DV</span> <span>Dev • Delhi</span></figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <p>© 2025 FamPay. All rights reserved.</p>
+  <!-- Final CTA -->
+  <section class="section" id="download" aria-labelledby="d-h">
+    <div class="container">
+      <div class="cta-card" style="align-items: center;">
+        <div>
+          <h2 id="d-h" style="margin:0">Ready to move money faster?</h2>
+          <p class="muted" style="margin:.25rem 0 0">Join millions using SwiftPay for everyday payments.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn primary" href="#" aria-label="Download on App Store">  Download for iOS</a>
+          <a class="btn primary" href="#" aria-label="Get it on Google Play">▶  Get for Android</a>
+          <a class="btn" href="#" aria-label="Merchant integration docs">📚 Integration Docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container foot">
+      <div class="brand"><span class="logo" aria-hidden="true"></span><b>SwiftPay</b> <span class="muted">© <span id="y">2025</span></span></div>
+      <nav class="links" aria-label="secondary">
+        <a href="#">Pricing</a>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Support</a>
+      </nav>
+    </div>
   </footer>
+
+  <!-- Optional: keep year in sync without JS by manually editing, or add tiny inline JS.
+       Since you asked for HTML + CSS only, we leave it static above. -->
 </body>
 </html>
